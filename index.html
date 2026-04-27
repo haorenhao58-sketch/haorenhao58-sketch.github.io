@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="UTF-8"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;font-size:13px;color:#333;background:#fff}
+.page{display:none;min-height:100vh;flex-direction:column}
+.page.active{display:flex}
+
+/* TOPBAR */
+.topbar{height:50px;background:#fff;border-bottom:1px solid #EBEBEB;display:flex;align-items:center;justify-content:space-between;padding:0 20px;flex-shrink:0}
+.tb-l{display:flex;align-items:center;gap:10px}
+.mooc-logo{width:28px;height:28px}
+.mooc-logo svg{width:28px;height:28px}
+.mooc-title{font-size:15px;font-weight:500;color:#333}
+.mooc-sep{color:#DDD;margin:0 8px;font-size:15px;font-weight:300}
+.mooc-sub{font-size:14px;color:#333}
+.tb-r{display:flex;align-items:center;gap:8px}
+.tb-msg{font-size:13px;color:#666;cursor:pointer}
+.tb-msg:hover{color:#18B566}
+.tb-name{font-size:13px;color:#333}
+.tb-avatar{width:28px;height:28px;border-radius:50%;background:#1E9FFF;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.tb-arrow{font-size:10px;color:#999;margin-left:1px}
+
+/* COURSEBAR */
+.coursebar{background:#fff;border-bottom:1px solid #F0F0F0;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;width:100%}
+.cb-l{display:flex;flex-direction:column;gap:3px}
+.cb-name{font-size:16px;font-weight:500;color:#333}
+.cb-meta{font-size:12px;color:#666;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.cb-code{color:#1E9FFF;font-weight:500;cursor:pointer}
+.cb-copy{font-size:11px;color:#1E9FFF;cursor:pointer;margin-left:2px}
+.cb-manage{color:#18B566;cursor:pointer}
+.cb-r{display:flex;align-items:center;gap:10px;flex-shrink:0;margin-left:auto;padding-left:24px}
+.btn-outline{background:#fff;border:1px solid #DDD;color:#333;padding:6px 16px;font-size:13px;border-radius:3px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.btn-outline:hover{background:#FAFAFA}
+.btn-green{background:#18B566;border:none;color:#fff;padding:6px 18px;font-size:13px;border-radius:3px;cursor:pointer;font-family:inherit;font-weight:500;white-space:nowrap}
+.btn-green:hover{background:#14A05A}
+
+/* BODY */
+.body-wrap{display:flex;flex:1;min-height:0}
+.sidebar{width:178px;background:#fff;border-right:1px solid #F0F0F0;padding:8px 0;flex-shrink:0}
+.nav-item{display:flex;align-items:center;gap:10px;padding:11px 20px;font-size:14px;color:#666;cursor:pointer;border-left:3px solid transparent}
+.nav-item:hover{color:#18B566;background:#F8FFF9}
+.nav-item.active{color:#18B566;background:#F8FFF9;border-left-color:#18B566;font-weight:500}
+.nav-item svg{width:16px;height:16px;flex-shrink:0}
+.nav-arrow{margin-left:auto;font-size:11px;color:#CCC}
+.main-content{flex:1;background:#F7F8FA;overflow-y:auto;min-width:0}
+.main-inner{background:#fff;min-height:100%;padding:24px 32px}
+
+/* 右侧浮动 */
+.float-ops{position:fixed;right:0;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;background:#fff;border:1px solid #E8E8E8;border-right:none;border-radius:4px 0 0 4px;box-shadow:-2px 0 8px rgba(0,0,0,.06);z-index:50}
+.fo{width:40px;padding:9px 0;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;border-bottom:1px solid #F0F0F0;color:#888;font-size:11px}
+.fo:last-child{border-bottom:none}
+.fo svg{width:15px;height:15px}
+.fo:hover{color:#18B566;background:#F8FFF9}
+
+/* 通用 */
+.crumb{font-size:13px;color:#999;margin-bottom:20px;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.crumb a{color:#999;cursor:pointer}.crumb a:hover{color:#18B566}
+.crumb .sep{color:#DDD}.crumb .cur{color:#333}
+.page-title{font-size:20px;font-weight:500;color:#333;margin-bottom:18px}
+.gl{color:#18B566;cursor:pointer;font-size:13px}.gl:hover{text-decoration:underline}
+.lsep{color:#DDD;margin:0 3px}
+
+/* 教学日志 */
+.j-hint{font-size:13px;color:#999;margin-bottom:18px}
+.j-date{font-size:13px;color:#999;margin:18px 0 10px;padding-bottom:6px;border-bottom:1px solid #F5F5F5}
+.ji{display:flex;align-items:flex-start;justify-content:space-between;padding:14px 0;border-bottom:1px solid #F8F8F8}
+.ji-l{display:flex;align-items:flex-start;gap:10px}
+.ji-tag{font-size:11px;padding:2px 8px;border-radius:2px;font-weight:500;white-space:nowrap;margin-top:2px;background:#E8F8F0;color:#18B566;border:1px solid #C5EDD8}
+.ji-title{font-size:14px;font-weight:500;color:#333;margin-bottom:6px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#555;background:#F5F5F5;border:1px solid #E8E8E8;border-radius:3px;padding:3px 10px;cursor:pointer}
+.chip:hover{border-color:#18B566;color:#18B566}
+.chip-lbl{font-size:11px;color:#18B566;font-weight:500}
+.chip-arr{color:#CCC;font-size:11px}
+.ji-r{display:flex;gap:14px;white-space:nowrap;padding-top:2px}
+.ji-r a{font-size:13px;color:#18B566;cursor:pointer}
+.ji-r .del{color:#999}.ji-r .del:hover{color:#FF4D4F}
+
+/* 学习任务详情 */
+.task-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.task-title{font-size:20px;font-weight:500;color:#333}
+.task-time{font-size:12px;color:#999;margin:4px 0 6px}
+.task-desc{font-size:13px;color:#666;margin-bottom:16px}
+.task-card{display:inline-flex;align-items:center;gap:8px;border:1px solid #E8E8E8;border-radius:4px;padding:10px 16px;cursor:pointer;margin-bottom:24px}
+.task-card:hover{border-color:#18B566}
+.tc-tag{font-size:11px;color:#18B566;background:#E8F8F0;border:1px solid #C5EDD8;padding:2px 8px;border-radius:2px;font-weight:500}
+.tc-name{font-size:13px;color:#333;font-weight:500}
+.tc-arr{color:#CCC;font-size:12px}
+.sec-title{font-size:15px;font-weight:500;color:#333;margin:22px 0 14px}
+.pie-area{display:flex;align-items:flex-start;gap:36px}
+.pie-side{display:flex;flex-direction:column;align-items:center;gap:4px}
+.pie-note{font-size:12px;color:#666}
+.ptabs{display:flex;align-items:center;margin-bottom:10px}
+.ptab{font-size:13px;padding:4px 12px;cursor:pointer;border-bottom:2px solid transparent;color:#666}
+.ptab.active{color:#18B566;border-bottom-color:#18B566}
+.ptab-sep{color:#DDD;padding:4px 2px}
+.ptable{border:1px solid #F0F0F0;border-radius:3px;min-width:360px}
+.ptable-hd{display:grid;grid-template-columns:1fr 1fr 1fr 1.4fr;background:#FAFAFA;padding:8px 12px;font-size:12px;color:#999;border-bottom:1px solid #F0F0F0}
+.empty-box{padding:36px;text-align:center;color:#CCC;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:8px}
+
+/* 成绩列表 */
+.list-ops{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.list-ops-l{display:flex;align-items:center;gap:16px}
+.list-link{font-size:13px;color:#18B566;cursor:pointer;border-bottom:1px solid #18B566;padding-bottom:1px}
+.list-btn{font-size:13px;color:#333;border:1px solid #DDD;padding:5px 14px;border-radius:3px;cursor:pointer;background:#fff;font-family:inherit}
+.list-search{display:flex;border:1px solid #DDD;border-radius:3px;overflow:hidden}
+.list-search input{border:none;outline:none;padding:5px 10px;font-size:13px;width:180px;font-family:inherit}
+.ls-btn{padding:5px 9px;background:#fff;border:none;cursor:pointer;color:#999;border-left:1px solid #DDD}
+.ltabs{display:flex;border-bottom:2px solid #F0F0F0}
+.ltab{font-size:14px;padding:8px 16px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;color:#666}
+.ltab.active{color:#18B566;border-bottom-color:#18B566;font-weight:500}
+.ai-banner{margin:14px 0;border:1px solid #C5EDD8;border-radius:4px;overflow:hidden;background:#FBFEFC}
+.ai-bh{padding:9px 14px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-size:13px;color:#18B566}
+.ai-bb{display:none;background:#fff;border-top:1px solid #E8F5EE;padding:12px 16px}
+.ai-bb.open{display:block}
+.ai-qrow{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid #F5F5F5;font-size:12px}
+.ai-qrow:last-child{border-bottom:none}
+.ai-qn{width:110px;flex-shrink:0;font-weight:500;color:#333;line-height:1.5}
+.ai-qt{font-size:10px;color:#888;background:#F0F0F0;padding:1px 5px;border-radius:2px;margin-left:4px;font-weight:400}
+.ai-qd{flex:1;color:#666;line-height:1.65}
+.ai-qd strong{color:#18B566;font-weight:500}
+.gtable{width:100%;border-collapse:collapse;font-size:13px;margin-top:14px}
+.gtable th{text-align:left;padding:10px 12px;color:#999;font-weight:400;border-bottom:1px solid #EEE;background:#FAFAFA;font-size:12px;white-space:nowrap}
+.gtable th .ts{font-size:11px;color:#BBB;margin-left:3px}
+.gtable td{padding:14px 12px;border-bottom:1px solid #F5F5F5;vertical-align:middle}
+.sn{font-size:13px;color:#333}
+.ss{font-size:11px;color:#999;margin-top:2px}
+
+/* 评分页 */
+.sp-title{font-size:20px;font-weight:500;color:#333;margin-bottom:6px}
+.sp-user{font-size:15px;font-weight:500;color:#333;margin-bottom:18px}
+.subj-hd{font-size:14px;font-weight:500;color:#333;margin:16px 0 8px}
+.subj-tag{font-size:12px;color:#999;font-weight:400;margin-left:6px}
+.stem{font-size:13px;color:#333;line-height:1.8}
+.ans-box{background:#F7F8FA;border-radius:4px;padding:14px 16px;font-size:13px;color:#333;line-height:1.8;margin-top:8px;white-space:pre-wrap}
+.pt-wrap{margin:16px 0}
+.pt-hd{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.pt-name{font-size:14px;font-weight:500;color:#333}
+.pt-score{font-size:12px;color:#999}
+.tag-hit{font-size:11px;padding:2px 8px;border-radius:2px;font-weight:500;border:1px solid #C5EDD8;background:#E8F8F0;color:#18B566}
+.tag-part{border-color:#FFE58F;background:#FFFBE6;color:#AD6800}
+.tag-miss{border-color:#FFCCC7;background:#FFF2F0;color:#CF1322}
+.pt-body{font-size:13px;color:#555;line-height:1.75}
+.reason{margin-top:6px;padding:8px 12px;border-radius:3px;font-size:12px;line-height:1.55}
+.reason.ok{background:#F6FFED;border:1px solid #D9F7BE;color:#389E0D}
+.reason.warn{background:#FFFBE6;border:1px solid #FFE58F;color:#AD6800}
+.reason.ng{background:#FFF2F0;border:1px solid #FFCCC7;color:#CF1322}
+.fl{font-size:14px;font-weight:500;color:#333;margin:18px 0 8px;display:flex;align-items:center;gap:8px}
+.fl-sub{font-size:12px;color:#999;font-weight:400}
+.si{width:110px;height:32px;border:1px solid #DDD;border-radius:3px;padding:0 10px;font-size:13px;font-family:inherit;color:#333}
+.si:focus{outline:none;border-color:#18B566}
+.si-hint{font-size:12px;color:#999;margin-top:4px}
+.ai-ss{margin-top:10px;padding:10px 14px;background:#F6FFED;border:1px solid #D9F7BE;border-radius:3px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ai-ss.range{background:#FFFBE6;border-color:#FFE58F}
+.ai-ss-txt{font-size:12px;color:#389E0D;line-height:1.5}
+.ai-ss-txt.range{color:#AD6800}
+.ai-ss-txt strong{font-weight:600}
+.ai-ss-btns{display:flex;gap:6px;flex-shrink:0}
+.smb{font-size:12px;padding:4px 11px;border:1px solid #D9F7BE;background:#fff;color:#18B566;border-radius:3px;cursor:pointer;font-family:inherit}
+.smb:hover{background:#F6FFED}
+.smb.s{color:#999;border-color:#DDD}
+.smb.s:hover{background:#FAFAFA}
+.eval-ta{width:100%;min-height:96px;border:1px solid #DDD;border-radius:3px;padding:10px 12px;font-size:13px;font-family:inherit;color:#333;resize:vertical;line-height:1.6}
+.eval-ta:focus{outline:none;border-color:#18B566}
+.ai-cb-wrap{margin-top:8px;border:1px solid #D9F7BE;border-radius:3px;overflow:hidden}
+.ai-cb-hd{padding:8px 12px;background:#F6FFED;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-size:12px;color:#18B566}
+.ai-cb-bd{display:none;padding:10px 14px;border-top:1px solid #D9F7BE;font-size:13px;color:#444;line-height:1.65;background:#fff}
+.ai-cb-bd.open{display:block}
+.ai-cb-acts{display:flex;gap:8px;margin-top:8px}
+.total-row{margin-top:20px;padding:16px 0;border-top:1px solid #F0F0F0;display:flex;align-items:center;gap:16px}
+.tl{font-size:15px;font-weight:500;color:#333}
+.ti{width:100px;height:32px;border:1px solid #DDD;border-radius:3px;padding:0 10px;font-size:13px;font-family:inherit;text-align:center}
+.th{font-size:12px;color:#999}
+.act-row{margin-top:20px;display:flex;gap:10px;padding-bottom:32px}
+
+/* Track C 维度 */
+.dim-wrap{border:1px solid #F0F0F0;border-radius:4px;overflow:hidden;margin-top:10px}
+.dim-hd{display:grid;grid-template-columns:130px 1fr 70px;background:#FAFAFA;padding:8px 14px;font-size:12px;color:#999;border-bottom:1px solid #F0F0F0}
+.dim-row{display:grid;grid-template-columns:130px 1fr 70px;padding:10px 14px;border-bottom:1px solid #F8F8F8;align-items:center;gap:8px}
+.dim-row:last-child{border-bottom:none}
+.dn{font-size:13px;color:#333;font-weight:500}
+.db{height:6px;background:#F0F0F0;border-radius:3px;overflow:hidden}
+.df{height:100%;border-radius:3px}
+.df.ex{background:#18B566}
+.df.inc{background:#FAAD14}
+.df.bl{background:#E0E0E0}
+.dlv{font-size:12px;font-weight:500;text-align:right}
+.dlv.ex{color:#18B566}
+.dlv.inc{color:#FAAD14}
+.dlv.bl{color:#999}
+.ct{display:inline-flex;align-items:center;font-size:13px;font-weight:500;padding:6px 14px;border-radius:3px;margin-top:12px}
+.ct-ex{background:#F6FFED;color:#389E0D;border:1px solid #D9F7BE}
+.ct-inc{background:#FFFBE6;color:#AD6800;border:1px solid #FFE58F}
+.ct-bl{background:#FFF2F0;color:#CF1322;border:1px solid #FFCCC7}
+
+/* Track A 填空 */
+.blank-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.bc{border:1px solid #F0F0F0;border-radius:4px;padding:10px 12px}
+.bc.ok{border-color:#D9F7BE;background:#F6FFED}
+.bc.ng{border-color:#FFCCC7;background:#FFF2F0}
+.bno{font-size:11px;color:#999;margin-bottom:4px}
+.bans{font-size:12px;font-family:monospace;color:#333;line-height:1.5;word-break:break-all}
+.bverd{font-size:11px;font-weight:500;margin-top:5px}
+.bverd.ok{color:#389E0D}
+.bverd.ng{color:#CF1322}
+
+/* 弹窗 */
+.modal-mask{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:none;align-items:center;justify-content:center}
+.modal-mask.open{display:flex}
+.modal{background:#fff;border-radius:4px;width:680px;max-height:88vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.15)}
+.modal-hd{padding:16px 22px;border-bottom:1px solid #F0F0F0;display:flex;align-items:center;justify-content:space-between}
+.modal-hd-t{font-size:16px;font-weight:500}
+.modal-x{font-size:20px;color:#999;cursor:pointer;background:none;border:none;padding:0 4px;font-family:inherit}
+.mbd{padding:20px 24px 24px}
+.type-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.tl2{font-size:13px;color:#333;margin-right:12px}
+.rg{display:flex;align-items:center;flex-wrap:wrap}
+.ro{display:inline-flex;align-items:center;gap:5px;margin-right:18px;cursor:pointer;font-size:13px;color:#666}
+.rd{width:14px;height:14px;border-radius:50%;border:1.5px solid #CCC;display:inline-block;position:relative;background:#fff;flex-shrink:0}
+.rd.on{border-color:#18B566}
+.rd.on::after{content:'';position:absolute;width:7px;height:7px;border-radius:50%;background:#18B566;top:50%;left:50%;transform:translate(-50%,-50%)}
+.ro.on{color:#333}
+.sw-wrap{display:flex;align-items:center;gap:8px}
+.sw-lbl{font-size:13px;color:#333}
+.sw-tag{font-size:11px;padding:2px 7px;border-radius:2px;border:1px solid #C5EDD8;background:#E8F8F0;color:#18B566}
+.sw-tag.off{border-color:#DDD;background:#F5F5F5;color:#999}
+.sw{width:36px;height:20px;border-radius:10px;background:#18B566;position:relative;cursor:pointer;transition:background .2s;flex-shrink:0}
+.sw.off{background:#CCC}
+.sw-knob{position:absolute;top:2px;left:18px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.sw.off .sw-knob{left:2px}
+.ml{font-size:14px;font-weight:500;color:#333;margin:16px 0 8px}
+.ef{border:1px solid #DDD;border-radius:3px;overflow:hidden}
+.etb{padding:5px 10px;background:#FAFAFA;border-bottom:1px solid #EEE;display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.et{font-size:11px;color:#666;padding:2px 4px;cursor:pointer}
+.ets{width:1px;height:14px;background:#E0E0E0;margin:0 2px}
+.etsl{font-size:11px;color:#666;padding:2px 7px;border:1px solid #DDD;border-radius:2px;background:#fff}
+.ein{padding:12px 14px;min-height:78px;font-size:13px;color:#BBB}
+.up-row{margin:12px 0;display:flex;align-items:flex-start;gap:10px}
+.up-btn{background:#18B566;color:#fff;font-size:12px;padding:5px 14px;border-radius:3px;border:none;cursor:pointer;font-family:inherit;white-space:nowrap}
+.up-hint{font-size:11px;color:#999;line-height:1.65}
+.guide-card{background:#FAFAFA;border:1px solid #F0F0F0;border-radius:3px;padding:12px 14px;margin-bottom:12px}
+.gc-t{font-size:13px;font-weight:500;color:#333;margin-bottom:6px}
+.gc-b{font-size:12px;color:#666;line-height:1.75}
+.add-guide{width:100%;padding:13px;border:1px dashed #C5EDD8;background:#FBFEFF;color:#18B566;font-size:13px;border-radius:3px;cursor:pointer;font-family:inherit}
+.ai-coll{margin-top:10px;border:1px solid #C5EDD8;border-radius:3px;overflow:hidden}
+.ai-coll-hd{padding:9px 12px;background:#F0FFFB;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-size:12px;color:#18B566}
+.ai-coll-bd{display:none;padding:12px 14px;background:#fff;border-top:1px solid #C5EDD8}
+.ai-coll-bd.open{display:block}
+.ai-intro{font-size:12px;color:#666;line-height:1.65;margin-bottom:10px}
+.ai-item-list{display:flex;flex-direction:column;gap:7px}
+.ai-item{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid #F0F0F0;border-radius:3px}
+.ai-item-t{flex:1;font-size:12px;color:#444;line-height:1.6}
+.ai-item-t strong{color:#222;font-weight:500}
+.adopt-btn{font-size:11px;padding:3px 10px;border:1px solid #C5EDD8;background:#fff;color:#18B566;border-radius:3px;cursor:pointer;font-family:inherit}
+.adopted-tag{font-size:10px;color:#18B566;background:#E8F8F0;border:1px solid #C5EDD8;padding:1px 5px;border-radius:2px;margin-left:5px}
+.mft{margin-top:20px;padding-top:16px;border-top:1px solid #F0F0F0;display:flex;gap:10px}
+.btn-cfm{background:#18B566;color:#fff;border:none;height:34px;padding:0 26px;border-radius:3px;font-size:14px;cursor:pointer;font-family:inherit;font-weight:500}
+.btn-cnl{background:#fff;color:#666;border:1px solid #DDD;height:34px;padding:0 22px;border-radius:3px;font-size:14px;cursor:pointer;font-family:inherit}
+</style>
+
+<!-- ████ SVG/HTML HELPERS ████ -->
+<script>
+var LOGO='<svg viewBox="0 0 28 28" fill="none"><rect width="28" height="28" rx="4" fill="#1E9FFF"/><path d="M5 7h11v2H5zm0 5h11v2H5zm0 5h7v2H5z" fill="#fff"/><path d="M20 7l-4.5 7h9L20 7z" fill="#fff" opacity=".85"/></svg>';
+var AVATAR='<svg viewBox="0 0 16 16" fill="#fff" width="14" height="14"><path d="M11.6 2.1c-1.5.5-3 1.6-4.2 3l-.7.9-1.7-.3c-.6-.1-1 0-1.4.4l-1.5 1.5c-.3.3-.3.7 0 1l1.6 1.1c-.2.5-.3.9-.3 1.2l-.4.4c-.3.3-.3.7 0 1l1.7 1.7c.3.3.7.3 1 0l.4-.4c.3-.1.7-.2 1.2-.3l1.1 1.6c.3.3.7.3 1 0l1.5-1.5c.4-.4.5-.8.4-1.4l-.3-1.7.9-.7c1.4-1.2 2.5-2.7 3-4.2.4-1.4.5-2.5.4-3.1-.1-.4-.4-.7-.8-.8-.6-.1-1.7 0-3.1.4zm.6 4.4a1 1 0 1 1-1.4-1.4 1 1 0 0 1 1.4 1.4z"/></svg>';
+function topbarHTML(){return '<div class="topbar"><div class="tb-l"><div class="mooc-logo">'+LOGO+'</div><span class="mooc-title">中国大学MOOC</span><span class="mooc-sep">|</span><span class="mooc-sub">课堂管理</span></div><div class="tb-r"><span class="tb-msg">私信</span><span class="tb-name">陆老师</span><div class="tb-avatar">'+AVATAR+'</div><span class="tb-arrow">▾</span></div></div>';}
+function coursebarHTML(){return '<div class="coursebar"><div class="cb-l"><div class="cb-name">批改模拟</div><div class="cb-meta"><span>课堂码: <span class="cb-code">XZFQEW</span><span class="cb-copy">册</span></span><span>学生: 3人 <a class="cb-manage">管理</a></span><span>时间: 2026-春-周一/周二/周三/周四/周五/周六/周日</span></div></div><div class="cb-r"><button class="btn-outline">+发布课外任务</button><button class="btn-green">开始上课</button></div></div>';}
+function sidebarHTML(active){var items=[['备课区','<rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/>'],['教学日志','<path d="M2 3h12v1.5H2zm0 4h12v1.5H2zm0 4h8v1.5H2z"/>'],['学情统计','<circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"/>'],['学生成绩','<path d="M3 12V8h2v4zm4-6v6H5V6zm4 3v3H9V9zm2-5v8h-2V4z"/>'],['资源库','<path d="M2 3h12v2H2zm0 4h12v2H2zm0 4h8v2H2z"/>'],['帮助中心','<circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="11" r=".7"/>']];var html='<div class="sidebar">';items.forEach(function(it){var isRes=it[0]==='资源库';html+='<div class="nav-item'+(it[0]===active?' active':'')+'"><svg viewBox="0 0 16 16" fill="currentColor">'+it[1]+'</svg>'+it[0]+(isRes?'<span class="nav-arrow">▾</span>':'')+'</div>';});html+='</div>';return html;}
+function floatOpsHTML(){return '<div class="float-ops"><div class="fo"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M12 3H4v2h8zm1 4H3v2h10zm-2 4H5v2h6z"/></svg>反馈</div><div class="fo"><svg viewBox="0 0 16 16" fill="none"><path d="M8 2v10M4 9l4 4 4-4M3 14h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>下载</div><div class="fo"><svg viewBox="0 0 16 16" fill="none"><path d="M8 12V3M4 6l4-4 4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>顶部</div><div class="fo"><svg viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>收起</div></div>';}
+</script>
+
+<!-- ████ 教学日志页 ████ -->
+<div id="p-journal" class="page active"></div>
+
+<!-- ████ 学习任务详情页 ████ -->
+<div id="p-task" class="page"></div>
+
+<!-- ████ 成绩列表页 ████ -->
+<div id="p-grade" class="page"></div>
+
+<!-- ████ 老师评分页 ████ -->
+<div id="p-score" class="page"></div>
+
+<!-- ████ 添加题目弹窗 ████ -->
+<div class="modal-mask" id="modalMask">
+  <div class="modal">
+    <div class="modal-hd"><div class="modal-hd-t">添加题目</div><button class="modal-x" onclick="closeModal()">×</button></div>
+    <div class="mbd">
+      <div class="type-row"><div style="display:flex;align-items:center"><span class="tl2">题目类型:</span><div class="rg"><span class="ro"><span class="rd"></span>单选题</span><span class="ro"><span class="rd"></span>多选题</span><span class="ro"><span class="rd"></span>判断题</span><span class="ro"><span class="rd"></span>填空题</span><span class="ro on"><span class="rd on"></span>问答题</span></div></div><div class="sw-wrap"><span class="sw-lbl">AI 批改辅助</span><span class="sw-tag" id="swTag">已开启</span><div class="sw" id="sw" onclick="toggleSw()"><div class="sw-knob"></div></div></div></div>
+      <div class="ml">题目题干</div>
+      <div class="ef"><div class="etb"><span class="et">↶</span><span class="et">↷</span><span class="etsl">默认字号 ▾</span><span class="etsl">默认字体 ▾</span><span class="ets"></span><span class="et"><b>B</b></span><span class="et"><i>I</i></span><span class="et"><u>U</u></span><span class="et">S</span><span class="ets"></span><span class="et">≡</span><span class="et">≣</span><span class="et">A</span><span class="et">⌬</span><span class="et">⊞</span><span class="et">fx</span><span class="et">▦</span></div><div class="ein">请输入题干内容</div></div>
+      <div class="up-row"><button class="up-btn">上传附件</button><div class="up-hint">支持txt、mp3、jpg、png、rar、zip、doc、ppt、xls、pdf等格式,文件最大50M。只支持上传一个附件,重复上传时会被覆盖。提交答案后才生效</div></div>
+      <div class="ml">题目答案</div>
+      <div class="guide-card"><div class="gc-t">评分指导说明:</div><div class="gc-b">1. 该部分包括评分指导及具体得分标准两部分,建议按照"总-分"的思路填写;<br>2. 评分指导可以是一个概括性的描述,也可为多个不同维度的评分描述;<br>3. 具体的得分标准是针对评分指导设定更加详细的具体得分标准,例如读音太像、影响理解或引起误解仅得2分。</div></div>
+      <button class="add-guide">+ 添加得分指导</button>
+      <div class="ai-coll" id="aiCollWrap"><div class="ai-coll-hd" onclick="tog('aiCollBd','aiCollTgl')"><div style="display:flex;align-items:center;gap:6px"><span>✦</span><span>AI 参考建议(可选展开)</span></div><span id="aiCollTgl" style="font-size:11px">展开</span></div><div class="ai-coll-bd" id="aiCollBd"><div class="ai-intro">以下维度可作为得分点的细分参考(供您筛选保留)。系统根据您已填写的参考答案与课程内容生成,采纳后会以"AI辅助"标签加入上方得分指导列表。</div><div class="ai-item-list"><div class="ai-item"><div class="ai-item-t"><strong>核心概念准确性 ·</strong> 学生对题目核心概念的理解是否准确到位</div><button class="adopt-btn" onclick="adoptItem(this)">+ 采纳</button></div><div class="ai-item"><div class="ai-item-t"><strong>论证完整度 ·</strong> 是否涵盖了主要的论证层次和逻辑链条</div><button class="adopt-btn" onclick="adoptItem(this)">+ 采纳</button></div><div class="ai-item"><div class="ai-item-t"><strong>延展与应用 ·</strong> 是否结合实际或更宏观背景进行了有效延展</div><button class="adopt-btn" onclick="adoptItem(this)">+ 采纳</button></div></div></div></div>
+      <div class="ml">参考答案</div>
+      <div class="ef"><div class="etb"><span class="et">↶</span><span class="et">↷</span><span class="etsl">默认字号 ▾</span><span class="etsl">默认字体 ▾</span><span class="ets"></span><span class="et"><b>B</b></span><span class="et"><i>I</i></span><span class="et"><u>U</u></span><span class="et">S</span><span class="ets"></span><span class="et">≡</span><span class="et">≣</span><span class="et">A</span><span class="et">⌬</span><span class="et">⊞</span><span class="et">fx</span><span class="et">▦</span></div><div class="ein">请输入答案解析</div></div>
+      <div class="mft"><button class="btn-cfm" onclick="closeModal()">确定</button><button class="btn-cnl" onclick="closeModal()">取消</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+var currentTask='chem', swOn=true;
+
+/* ── 真实测评集数据 ── */
+var tasks={
+  chem:{name:'化学',time:'2026-04-23 17:41:00发布 - 2028-04-01 00:00:00任务截止',total:20,typeLabel:'要点采分型',
+    bannerDetail:'全班3份均已批改 · <strong>AI平均建议16分</strong> · 满分20分 · 得分点1/2命中率100%,得分点3命中率67%',
+    students:[
+      {id:'NWUPL202210640633__',note:'满分答案·三步全对',ai:'建议 20 分',aiCls:'g',
+       ans:'2 Cu2+ + 5 I⁻ === 2 CuI + I3⁻\nI3⁻ + SO3²⁻ + H₂O === 3 I⁻ + SO4²⁻ + 2 H⁺\nI3⁻ + 2 S₂O3²⁻ === 3 I⁻ + S₄O6²⁻\nCuI + 2 S₂O3²⁻ === Cu(S₂O3)2³⁻',
+       pts:[{n:'得分点1',m:7,tag:'hit',body:'CuSO₄与KI反应生成白色CuI沉淀,但沉淀中混有黄色的I₃⁻,看到的沉淀为黄色。',rc:'ok',rt:'AI判定 · 方程式 2 Cu2+ + 5 I⁻ === 2 CuI + I3⁻ 系数与离子电荷正确。<strong>建议: 7分</strong>'},
+            {n:'得分点2',m:7,tag:'hit',body:'加入过量Na₂SO₃溶液,I₃⁻消失,沉淀转化为白色。',rc:'ok',rt:'AI判定 · I3⁻ + SO3²⁻ + H₂O === 3 I⁻ + SO4²⁻ + 2 H⁺ 配平正确,结论完全一致。<strong>建议: 7分</strong>'},
+            {n:'得分点3',m:6,tag:'hit',body:'加入Na₂S₂O₃溶液,I₃⁻消失,CuI溶解生成无色配合物Cu(S₂O₃)₂³⁻。',rc:'ok',rt:'AI判定 · 两个方程式均正确且包含过程性现象描述"沉淀消失"。<strong>建议: 6分</strong>'}],
+       sug:'20 分',range:false,adv:'20',cmt:'该同学三个得分点全部准确,方程式配平无误,过程性现象描述完整到位,是本次答题中的满分示例。'},
+      {id:'NWUPL202210640712__',note:'部分命中·第三步缺方程式',ai:'建议 16 分',aiCls:'g',
+       ans:'向CuSO4溶液中加入KI溶液,Cu2+将I-氧化为I2,自身被还原为CuI沉淀,I2溶于KI溶液呈黄色。加入Na2SO3后,Na2SO3将I2还原为I-,沉淀变白色CuI。加入Na2S2O3后,S2O3²-将I2还原,并与CuI形成配合物溶解,溶液变无色。',
+       pts:[{n:'得分点1',m:7,tag:'hit',body:'CuSO₄与KI反应生成白色CuI沉淀,但沉淀中混有黄色的I₃⁻,看到的沉淀为黄色。',rc:'ok',rt:'AI判定 · 第一步现象描述准确,Cu²⁺被还原、I⁻被氧化的逻辑清晰。<strong>建议: 7分</strong>'},
+            {n:'得分点2',m:7,tag:'hit',body:'加入过量Na₂SO₃溶液,I₃⁻消失,沉淀转化为白色。',rc:'ok',rt:'AI判定 · Na₂SO₃还原I₂的过程描述正确,现象对应。<strong>建议: 7分</strong>'},
+            {n:'得分点3',m:6,tag:'part',body:'加入Na₂S₂O₃溶液,I₃⁻消失,Na₂S₂O₃过量,CuI溶解生成无色配合物。',rc:'warn',rt:'AI判定 · 学生未写出具体化学方程式,仅有文字描述,缺少I3⁻ + 2 S₂O3²⁻ === ... 和 CuI + 2 S₂O3²⁻ === ... 两个方程式。<strong>建议: 2分</strong>'}],
+       sug:'16 分',range:false,adv:'16',cmt:'该同学前两个得分点答题准确,概念理解到位。第三步缺少具体化学方程式,仅有文字说明,建议补全方程式书写练习。'},
+      {id:'NWUPL202210640809__',note:'仅答第一步',ai:'建议 7 分',aiCls:'a',
+       ans:'向CuSO4溶液中加入KI溶液,发生氧化还原反应,生成白色CuI沉淀和I3-,由于I3-呈黄色,所以沉淀呈黄色。',
+       pts:[{n:'得分点1',m:7,tag:'hit',body:'CuSO₄与KI反应生成白色CuI沉淀,但沉淀中混有黄色的I₃⁻,看到的沉淀为黄色。',rc:'ok',rt:'AI判定 · 第一步现象解释准确,CuI白色+I₃⁻黄色的逻辑正确。<strong>建议: 7分</strong>'},
+            {n:'得分点2',m:7,tag:'miss',body:'加入过量Na₂SO₃溶液,I₃⁻消失,沉淀转化为白色。',rc:'ng',rt:'AI判定 · 学生未涉及Na₂SO₃加入后的任何现象或方程式。<strong>建议: 0分</strong>'},
+            {n:'得分点3',m:6,tag:'miss',body:'加入Na₂S₂O₃溶液,I₃⁻消失,Na₂S₂O₃过量,CuI溶解生成无色配合物。',rc:'ng',rt:'AI判定 · 学生未涉及第三步实验现象,无内容可判。<strong>建议: 0分</strong>'}],
+       sug:'7 分',range:false,adv:'7',cmt:'该同学仅回答了第一步实验现象,后两步Na₂SO₃和Na₂S₂O₃加入后的现象与方程式均未作答,需重点补充氧化还原后续反应的学习。'}
+    ]},
+  zhuangzi:{name:'庄子',time:'2026-04-27 15:18:23发布 - 2028-04-01 00:00:00任务截止',total:30,typeLabel:'整体评价型',
+    bannerDetail:'全班3份均已批改 · <strong>AI建议区间10–30分</strong> · 满分30分 · 优秀1份、不完整1份、基本空白1份',
+    students:[
+      {id:'NWUPL202210640633__',note:'满分·有待无待游世三层',ai:'建议 28-30 分',aiCls:'g',
+       ans:'庄子提出的"逍遥游"指的是一种人在精神上达到的极其自由的状态。庄子区分了"有待"和"无待":有待是有条件的,无待是无条件的、不依赖任何条件。无论是鲲鹏还是列子,其实都是"有待"的。最高的自由是"无己、无功、无名"。\n然而庄子又指出了人生的三大困境:死亡、欲望、命。正因为现实中无法获得无待的自由,庄子提供了一个现实中人的生存方式——"游"。"游"是一种介于自由与受限之间的方式。魏晋时期的人们格外推崇庄子,正是因为在混乱不堪的社会中,"游"为人们指明了在乱世中保全自身的路径。',
+       dims:[{n:'核心概念理解',f:92,lv:'ex',lt:'优秀'},{n:'文本论证把握',f:88,lv:'ex',lt:'优秀'},{n:'思想体系延展',f:85,lv:'ex',lt:'优秀'},{n:'现实意义思考',f:80,lv:'ex',lt:'优秀'}],
+       ctCls:'ct-ex',ctTxt:'AI综合判定: 优秀档 · 四个维度均达优秀水平,有待/无待/游世三层论述完整',
+       sug:'28–30 分',range:true,adv:'29',cmt:'该同学对逍遥游的理解层次清晰,准确把握"有待/无待"对立,完整阐述了"游"的现实意义,并结合魏晋时代背景延展思考,是本次答题中的优秀示例。'},
+      {id:'NWUPL202210640712__',note:'26分·延展略薄',ai:'建议 24-27 分',aiCls:'g',
+       ans:'在我看来,"逍遥游"是庄子思想中最核心的观念之一,主要表达了一种精神上的自由境界。庄子所说的"逍遥",是指摆脱外在束缚和内心执念之后的一种自由状态。在这种状态下,人不再被功名利禄、是非得失所限制。庄子的这一思想对后世产生了很大影响,不仅影响了道家哲学的发展,也对中国人的人生观和审美观产生了深远作用。',
+       dims:[{n:'核心概念理解',f:75,lv:'ex',lt:'优秀'},{n:'文本论证把握',f:55,lv:'inc',lt:'不完整'},{n:'思想体系延展',f:50,lv:'inc',lt:'不完整'},{n:'现实意义思考',f:70,lv:'ex',lt:'优秀'}],
+       ctCls:'ct-inc',ctTxt:'AI综合判定: 不完整档 · 核心概念和现实意义到位,文本论证和思想延展维度不足',
+       sug:'24–27 分',range:true,adv:'26',cmt:'该同学对逍遥游精神自由的核心把握准确,现实影响阐述得当。但未涉及"有待/无待"的关键概念对立,也未展开"游"的现实生存意义,文本论证层面较为薄弱。'},
+      {id:'NWUPL202210640809__',note:'10分·仅停留字面',ai:'建议 10 分',aiCls:'a',
+       ans:'这是精神上的自由',
+       dims:[{n:'核心概念理解',f:15,lv:'bl',lt:'基本空白'},{n:'文本论证把握',f:5,lv:'bl',lt:'基本空白'},{n:'思想体系延展',f:5,lv:'bl',lt:'基本空白'},{n:'现实意义思考',f:10,lv:'bl',lt:'基本空白'}],
+       ctCls:'ct-bl',ctTxt:'AI综合判定: 基本空白档 · 仅有一句空泛表述,四个维度均无实质内容',
+       sug:'10 分',range:false,adv:'10',cmt:'该同学仅用一句"这是精神上的自由"作答,未涉及庄子思想的任何核心概念与文本内容,建议重新学习《逍遥游》原文并理解有待无待的核心区分。'}
+    ]},
+  algo:{name:'链表合并',time:'2026-04-27 15:15:00发布 - 2028-04-01 00:00:00任务截止',total:30,typeLabel:'客观答案型',
+    bannerDetail:'全班3份均已批改 · <strong>AI平均建议20.3分</strong> · 满分30分 · 各空命中率详见单题评分页',
+    students:[
+      {id:'NWUPL202210640633__',note:'25分·5空正确',ai:'建议 25 分',aiCls:'g',
+       ans:'空1: pa->element<pb->element\n空2: pb\n空3: pb\n空4: pb->link\n空5: pa->link\n空6: pb->link  ← 此空填错,应为 pa->link',
+       blanks:[{no:'空 1',ans:'pa->element<pb->element',ok:true,v:'✓ 正确 · 5分'},{no:'空 2',ans:'pb',ok:true,v:'✓ 正确 · 5分'},{no:'空 3',ans:'pb',ok:true,v:'✓ 正确 · 5分'},{no:'空 4',ans:'pb->link',ok:true,v:'✓ 正确 · 5分'},{no:'空 5',ans:'pa->link',ok:true,v:'✓ 正确 · 5分'},{no:'空 6',ans:'pb->link',ok:false,v:'✗ 错误,应为 pa->link · 建议 0分'}],
+       sug:'25 分',range:false,adv:'25',cmt:'该同学对链表合并逻辑掌握扎实,五空均正确。第六空混淆了pa和pb的指针推进,是典型粗心失误,建议检查两链表分别推进的对称逻辑。'},
+      {id:'NWUPL202210640712__',note:'20分·边界条件有误',ai:'建议 20 分',aiCls:'g',
+       ans:'空1: pa->element<=pb->element  ← 应为严格小于\n空2: pb\n空3: pb\n空4: pb->link\n空5: pa->link\n空6: pb->link  ← 混淆',
+       blanks:[{no:'空 1',ans:'pa->element<=pb->element',ok:false,v:'✗ 应为严格小于<,用<=会导致等值时进入错误分支 · 建议 2分'},{no:'空 2',ans:'pb',ok:true,v:'✓ 正确 · 5分'},{no:'空 3',ans:'pb',ok:true,v:'✓ 正确 · 5分'},{no:'空 4',ans:'pb->link',ok:true,v:'✓ 正确 · 5分'},{no:'空 5',ans:'pa->link',ok:true,v:'✓ 正确 · 5分'},{no:'空 6',ans:'pb->link',ok:false,v:'✗ else分支应推进pa,此处写pb->link逻辑有误 · 建议 0分'}],
+       sug:'20 分',range:false,adv:'20',cmt:'该同学链表合并基本框架正确,中间四空无误。第一空边界条件用了<=导致等值处理偏差,第六空else分支指针混淆,建议重点理解三路分支各自的推进逻辑。'},
+      {id:'NWUPL202210640809__',note:'15分·指针混淆',ai:'建议 15 分',aiCls:'a',
+       ans:'空1: pa->element<pb->element\n空2: pb\n空3: pb->link  ← 错,应为pb\n空4: pb->link\n空5: pa  ← 错,应为pa->link\n空6: pb->link  ← 错',
+       blanks:[{no:'空 1',ans:'pa->element<pb->element',ok:true,v:'✓ 正确 · 5分'},{no:'空 2',ans:'pb',ok:true,v:'✓ 正确 · 5分'},{no:'空 3',ans:'pb->link',ok:false,v:'✗ 应为pb(节点),而非pb->link(下一节点) · 建议 0分'},{no:'空 4',ans:'pb->link',ok:true,v:'✓ 正确 · 5分'},{no:'空 5',ans:'pa',ok:false,v:'✗ 应为pa->link推进指针,写pa导致死循环 · 建议 0分'},{no:'空 6',ans:'pb->link',ok:false,v:'✗ 应为pa->link,pa和pb指针再次混淆 · 建议 0分'}],
+       sug:'15 分',range:false,adv:'15',cmt:'该同学对链表合并框架有基本认识,第一、二、四空正确。但在指针节点与指针推进(node vs node->link)的区分上存在系统性混淆,建议专项练习链表指针操作。'}
+    ]}
+};
+
+/* ── 页面渲染 ── */
+function renderJournal(){
+  var p=document.getElementById('p-journal');
+  p.innerHTML=topbarHTML()+coursebarHTML()+
+  '<div class="body-wrap">'+sidebarHTML('教学日志')+
+  '<div class="main-content"><div class="main-inner">'+
+  '<div class="j-hint">您发布的课外任务及上课记录都在这里。</div>'+
+  '<div class="page-title">教学日志</div>'+
+  '<div class="j-date">2026-04-27 周一</div>'+
+  jiHTML('zhuangzi','庄子','15:18')+
+  jiHTML('algo','链表合并','15:15')+
+  '<div class="j-date" style="margin-top:18px">2026-04-23 周四</div>'+
+  jiHTML('chem','化学','17:41')+
+  '</div></div></div>'+floatOpsHTML();
+}
+function jiHTML(type,name,time){
+  return '<div class="ji"><div class="ji-l"><span class="ji-tag">课外</span><div><div class="ji-title">'+time+' 发布任务 '+name+'</div><div><div class="chip" onclick="goTask(\''+type+'\')"><span class="chip-lbl">练习</span><span>'+name+'</span><span class="chip-arr">›</span></div></div></div></div><div class="ji-r"><a onclick="goTask(\''+type+'\')">查看详情</a><a class="del">删除</a></div></div>';
+}
+function renderTask(){
+  var p=document.getElementById('p-task');
+  var d=tasks[currentTask];
+  p.innerHTML=topbarHTML()+coursebarHTML()+
+  '<div class="body-wrap">'+sidebarHTML('教学日志')+
+  '<div class="main-content"><div class="main-inner">'+
+  '<div class="task-hd"><div class="crumb"><a onclick="goJournal()">教学日志</a><span class="sep"> › </span><span class="cur">学习任务</span></div><span style="font-size:13px;color:#1E9FFF;cursor:pointer">? 帮助中心</span></div>'+
+  '<div class="task-title">'+d.name+'</div>'+
+  '<div class="task-time">'+d.time+'</div>'+
+  '<div class="task-desc">请完成本次练习任务。</div>'+
+  '<div class="task-card" onclick="goGradeList()"><span class="tc-tag">练习</span><span class="tc-name">'+d.name+'</span><span class="tc-arr">›</span></div>'+
+  '<div class="sec-title">任务查看情况</div>'+
+  '<div class="pie-area">'+
+  '<div class="pie-side"><svg width="100" height="100" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" fill="#1E9FFF"/><text x="18" y="22" text-anchor="middle" font-size="6" fill="#fff">未读1人</text></svg><div class="pie-note">已读0人</div></div>'+
+  '<div><div class="ptabs"><div class="ptab">已读(0)</div><div class="ptab-sep"> | </div><div class="ptab active">未读(1)</div></div>'+
+  '<div class="ptable"><div class="ptable-hd"><span>用户昵称</span><span>姓名</span><span>学号</span><span>开始学习时间</span></div><div class="empty-box"><svg width="40" height="40" viewBox="0 0 64 64" fill="none" style="opacity:.3"><rect x="8" y="16" width="48" height="36" rx="4" stroke="#999" stroke-width="2"/><path d="M20 28h24M20 36h16" stroke="#999" stroke-width="2" stroke-linecap="round"/></svg>暂无数据</div></div></div></div>'+
+  '<div class="sec-title">任务完成情况</div>'+
+  '<div class="pie-area">'+
+  '<div class="pie-side"><svg width="100" height="100" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" fill="#1E9FFF"/><text x="18" y="22" text-anchor="middle" font-size="5.5" fill="#fff">未完成1人</text></svg></div>'+
+  '<div><div class="task-card" style="margin-bottom:10px" onclick="goGradeList()"><span class="tc-tag">练习</span><span class="tc-name">'+d.name+'</span><span class="tc-arr">›</span></div><div style="font-size:13px;color:#999">未完成1人</div></div></div>'+
+  '</div></div></div>'+floatOpsHTML();
+}
+function renderGradeList(){
+  var d=tasks[currentTask];
+  var rows='';
+  d.students.forEach(function(s,i){
+    var ai=s.aiCls==='a'?'<span style="color:#B4781A;font-weight:500">'+s.ai+'</span>':'<span style="color:#18B566;font-weight:500">'+s.ai+'</span>';
+    rows+='<tr><td><div class="sn">'+s.id+'</div><div class="ss">'+s.note+'</div></td><td>0</td><td>0分 <a class="gl" onclick="goScore('+i+')">评分</a><span class="lsep">|</span><a class="gl">查看</a></td><td><span style="color:#18B566">0分</span></td><td>'+ai+'</td><td>0分</td></tr>';
+  });
+  var p=document.getElementById('p-grade');
+  p.innerHTML=topbarHTML()+coursebarHTML()+
+  '<div class="body-wrap">'+sidebarHTML('教学日志')+
+  '<div class="main-content"><div class="main-inner">'+
+  '<div class="crumb"><a onclick="goJournal()">教学日志</a><span class="sep"> / </span><a onclick="goTask(currentTask)">学习任务</a><span class="sep"> / </span><span class="cur">成绩列表</span></div>'+
+  '<div class="page-title">'+d.name+'</div>'+
+  '<div class="list-ops"><div class="list-ops-l"><a class="list-link">查看数据统计</a><button class="list-btn">导出数据</button></div>'+
+  '<div class="list-search"><input placeholder="请输入学生姓名/昵称搜索"/><button class="ls-btn"><svg viewBox="0 0 16 16" width="13" height="13" fill="none"><circle cx="6.5" cy="6.5" r="4" stroke="#999" stroke-width="1.5"/><path d="M10 10l3 3" stroke="#999" stroke-width="1.5" stroke-linecap="round"/></svg></button></div></div>'+
+  '<div class="ai-banner"><div class="ai-bh" onclick="tog(\'aibb\',\'aitgl\')"><div style="display:flex;align-items:center;gap:6px"><span>✦</span><span>AI 已批改 1 道主观题 · 点击展开查看分布</span></div><span id="aitgl" style="font-size:12px">展开</span></div>'+
+  '<div class="ai-bb" id="aibb"><div class="ai-qrow"><div class="ai-qn">'+d.name+'<span class="ai-qt">'+d.typeLabel+'</span></div><div class="ai-qd">'+d.bannerDetail+'</div></div></div></div>'+
+  '<div class="ltabs"><div class="ltab active">已答题(3)</div><div class="ltab">未答题(0)</div></div>'+
+  '<table class="gtable"><thead><tr><th>学生信息</th><th>客观题<span class="ts">总分0分</span></th><th>主观题<span class="ts">总分'+d.total+'分</span></th><th>答题记录</th><th>AI 批改</th><th>最终成绩<span class="ts">总分'+d.total+'分</span></th></tr></thead>'+
+  '<tbody>'+rows+'</tbody></table>'+
+  '</div></div></div>'+floatOpsHTML();
+}
+function renderScore(idx){
+  var d=tasks[currentTask];var s=d.students[idx];
+  var titles={chem:'化学 老师评分',zhuangzi:'庄子 老师评分',algo:'链表合并 老师评分'};
+  var html='';
+  if(currentTask==='chem'){
+    html+='<div class="subj-hd">主观题1 <span class="subj-tag">(满分'+d.total+'分 · 要点采分型)</span></div>';
+    html+='<div class="stem">请解释实验现象:向CuSO₄溶液中加入KI溶液,有黄色沉淀生成;向黄色沉淀中加入过量Na₂SO₃溶液,沉淀转化为白色;向黄色沉淀中加入过量Na₂S₂O₃溶液,沉淀消失,得到无色溶液。</div>';
+    html+='<div class="subj-hd" style="margin-top:12px">学生回答</div><div class="ans-box">'+s.ans+'</div>';
+    s.pts.forEach(function(p,pi){
+      var tc=p.tag==='hit'?'tag-hit':p.tag==='part'?'tag-part':'tag-miss';
+      var tt=p.tag==='hit'?'AI 命中':p.tag==='part'?'AI 部分命中 · 请核查':'AI 未命中';
+      html+='<div class="pt-wrap"><div class="pt-hd"><span class="pt-name">'+p.n+'</span><span class="pt-score">(满分'+p.m+'分)</span><span class="'+tc+'">'+tt+'</span></div><div class="pt-body">'+p.body+'</div><div class="reason '+p.rc+'">'+p.rt+'</div></div>';
+    });
+  } else if(currentTask==='zhuangzi'){
+    html+='<div class="subj-hd">主观题1 <span class="subj-tag">(满分'+d.total+'分 · 整体评价型)</span></div>';
+    html+='<div class="stem">你是怎么理解庄子的逍遥游的?请结合原文进行阐述。</div>';
+    html+='<div class="subj-hd" style="margin-top:12px">学生回答</div><div class="ans-box">'+s.ans+'</div>';
+    html+='<div class="subj-hd" style="margin-top:16px">AI 维度评估 <span class="subj-tag">整体评价型 · 各维度水位参考</span></div>';
+    html+='<div class="dim-wrap"><div class="dim-hd"><span>评估维度</span><span>水位</span><span>判定</span></div>';
+    s.dims.forEach(function(dim){html+='<div class="dim-row"><div class="dn">'+dim.n+'</div><div class="db"><div class="df '+dim.lv+'" style="width:'+dim.f+'%"></div></div><div class="dlv '+dim.lv+'">'+dim.lt+'</div></div>';});
+    html+='</div><div class="ct '+s.ctCls+'">'+s.ctTxt+'</div>';
+  } else {
+    html+='<div class="subj-hd">主观题1 <span class="subj-tag">(满分'+d.total+'分 · 客观答案型)</span></div>';
+    html+='<div class="stem">补全以下算法填空,将两个有序递增的带表头结点的单链表合并为一个有序递增的单链表。<br><code style="font-size:12px;background:#F7F8FA;padding:2px 8px;border-radius:2px;display:inline-block;margin-top:6px">void MergeList1(HeaderList *La, HeaderList *Lb, HeaderList *Lc)</code></div>';
+    html+='<div class="subj-hd" style="margin-top:12px">学生回答</div><div class="ans-box">'+s.ans+'</div>';
+    html+='<div class="subj-hd" style="margin-top:16px">AI 逐空判定 <span class="subj-tag">客观答案型 · 每空5分,共6空</span></div>';
+    html+='<div class="blank-grid">';
+    s.blanks.forEach(function(b){html+='<div class="bc '+(b.ok?'ok':'ng')+'"><div class="bno">'+b.no+'</div><div class="bans">'+b.ans+'</div><div class="bverd '+(b.ok?'ok':'ng')+'">'+b.v+'</div></div>';});
+    html+='</div>';
+  }
+  var uid=currentTask+idx;
+  var isR=s.range;
+  html+='<div class="fl">该题目得分 <span class="fl-sub">(满分'+d.total+'分)</span></div>';
+  html+='<input class="si" id="si_'+uid+'" placeholder=""/>';
+  html+='<div class="si-hint">请输入0到'+d.total+'的阿拉伯数字,最多保留1位小数</div>';
+  html+='<div class="ai-ss'+(isR?' range':'')+'"><div class="ai-ss-txt'+(isR?' range':'')+'">'+( isR?'AI建议区间: <strong>'+s.sug+'</strong> · 可在区间内根据各维度水位落分。':'AI综合建议得分: <strong>'+s.sug+'</strong>')+'</div><div class="ai-ss-btns"><button class="smb" onclick="document.getElementById(\'si_'+uid+'\').value=\''+s.adv+'\'">'+(isR?'参考 '+s.adv+' 分':'采纳 '+s.sug)+'</button><button class="smb s">'+(isR?'自行落分':'不采纳')+'</button></div></div>';
+  html+='<div class="fl">老师评价 <span class="fl-sub">请对该学生的答案以及得分做出整体评价</span></div>';
+  html+='<textarea class="eval-ta" id="ev_'+uid+'" placeholder="请输入评价"></textarea>';
+  html+='<div class="ai-cb-wrap"><div class="ai-cb-hd" onclick="tog(\'acb_'+uid+'\',\'acbt_'+uid+'\')"><div style="display:flex;align-items:center;gap:6px"><span>✦</span><span>AI 评语草稿(可采纳后修改)</span></div><span id="acbt_'+uid+'">展开</span></div>';
+  html+='<div class="ai-cb-bd" id="acb_'+uid+'"><span id="acbTxt_'+uid+'">'+s.cmt+'</span><div class="ai-cb-acts"><button class="smb" onclick="adoptCmt(\'ev_'+uid+'\',\'acbTxt_'+uid+'\',\'acb_'+uid+'\',\'acbt_'+uid+'\')">采纳到评价框</button><button class="smb s" onclick="tog(\'acb_'+uid+'\',\'acbt_'+uid+'\')">关闭</button></div></div></div>';
+  var p=document.getElementById('p-score');
+  p.innerHTML=topbarHTML()+coursebarHTML()+
+  '<div class="body-wrap">'+sidebarHTML('教学日志')+
+  '<div class="main-content"><div class="main-inner">'+
+  '<div class="crumb"><a onclick="goJournal()">教学日志</a><span class="sep"> / </span><a onclick="goTask(currentTask)">学习任务</a><span class="sep"> / </span><a onclick="goGradeList()">成绩列表</a><span class="sep"> / </span><span class="cur">老师评分</span></div>'+
+  '<div class="sp-title">'+titles[currentTask]+'</div>'+
+  '<div class="sp-user">答题用户：'+s.id+'</div>'+
+  html+
+  '<div class="total-row"><div class="tl">总得分</div><input class="ti" value="0"/><div class="th">该分数无需填写由系统自动生成</div></div>'+
+  '<div class="act-row"><button class="btn-green" onclick="goGradeList()">提交</button><button class="btn-outline" onclick="goGradeList()">返回</button></div>'+
+  '</div></div></div>'+floatOpsHTML();
+}
+
+/* ── 路由 ── */
+function showPage(id){document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+function goJournal(){renderJournal();showPage('p-journal');}
+function goTask(type){currentTask=type;renderTask();showPage('p-task');}
+function goGradeList(){renderGradeList();showPage('p-grade');}
+function goScore(idx){renderScore(idx);showPage('p-score');}
+
+/* ── 工具函数 ── */
+function tog(bId,tId){var b=document.getElementById(bId);var t=document.getElementById(tId);if(!b||!t)return;b.classList.toggle('open');t.textContent=b.classList.contains('open')?'收起':'展开';}
+function adoptCmt(taId,txtId,bId,tId){var ta=document.getElementById(taId);var span=document.getElementById(txtId);if(ta&&span)ta.value=span.textContent.trim();tog(bId,tId);}
+function toggleSw(){swOn=!swOn;var s=document.getElementById('sw');var t=document.getElementById('swTag');var w=document.getElementById('aiCollWrap');if(swOn){s.classList.remove('off');t.textContent='已开启';t.className='sw-tag';w.style.display='block';}else{s.classList.add('off');t.textContent='已关闭';t.className='sw-tag off';w.style.display='none';}}
+function adoptItem(btn){btn.textContent='已采纳';btn.disabled=true;btn.style.color='#18B566';btn.style.background='#E8F8F0';btn.style.cursor='default';var t=btn.previousElementSibling;if(!t.querySelector('.adopted-tag')){var tag=document.createElement('span');tag.className='adopted-tag';tag.textContent='AI辅助';t.appendChild(tag);}}
+function closeModal(){document.getElementById('modalMask').classList.remove('open');}
+function openModal(){document.getElementById('modalMask').classList.add('open');}
+
+/* 初始化 */
+renderJournal();
+</script>
